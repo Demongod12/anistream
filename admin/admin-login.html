@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login — AniStream</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100vh; }
+    .box { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:32px; width:100%; max-width:360px; }
+    .box h2 { font-family:'Bebas Neue',sans-serif; font-size:1.6rem; margin-bottom:4px; }
+    .box p  { color:var(--dim); font-size:12px; margin-bottom:22px; }
+    .fg { margin-bottom:14px; }
+    .fg label { font-size:11px; font-weight:600; color:var(--dim); display:block; margin-bottom:4px; }
+    .fg input { width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius); color:var(--text); padding:9px 12px; font-size:13px; font-family:'DM Sans',sans-serif; }
+    .fg input:focus { outline:none; border-color:var(--cyan); }
+    .submit { width:100%; padding:11px; background:var(--red); color:#fff; border:none; border-radius:var(--radius); font-size:14px; font-weight:700; margin-top:6px; cursor:pointer; }
+    .submit:hover { background:#c42222; }
+    .err { color:var(--red); font-size:12px; text-align:center; margin-top:10px; display:none; }
+    .err.show { display:block; }
+  </style>
+</head>
+<body>
+<div class="box">
+  <h2>Admin Panel</h2>
+  <p>Sign in with your admin account</p>
+  <div class="fg"><label>Email</label><input type="email" id="email" placeholder="admin@anistream.com"></div>
+  <div class="fg"><label>Password</label><input type="password" id="password" placeholder="••••••••"></div>
+  <div class="err" id="err"></div>
+  <button class="submit" id="btn">Sign In</button>
+</div>
+
+<div id="toast"></div>
+<script src="/admin/admin.js"></script>
+<script>
+// If already admin, redirect
+if (getAdminUser()?.role === 'admin') location.href = '/admin/dashboard.html';
+
+document.getElementById('btn').addEventListener('click', async () => {
+  const email    = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const errEl    = document.getElementById('err');
+  const btn      = document.getElementById('btn');
+  errEl.classList.remove('show');
+
+  if (!email || !password) { errEl.textContent = 'Fill all fields'; errEl.classList.add('show'); return; }
+  btn.disabled = true; btn.textContent = 'Signing in...';
+
+  try {
+    const data = await adminFetch('/api/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+    if (data.user.role !== 'admin') throw new Error('Not an admin account');
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+    location.href = '/admin/dashboard.html';
+  } catch (err) {
+    errEl.textContent = err.message; errEl.classList.add('show');
+    btn.disabled = false; btn.textContent = 'Sign In';
+  }
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('btn').click(); });
+</script>
+</body>
+</html>

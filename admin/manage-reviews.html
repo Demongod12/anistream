@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Reviews — AniStream Admin</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">ANI<span>STREAM</span> <span class="sidebar-badge">ADMIN</span></div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Main</div>
+    <a href="/admin/dashboard.html" class="sidebar-link">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+    <div class="sidebar-section">Content</div>
+    <a href="/admin/manage-anime.html" class="sidebar-link">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="2" width="8" height="12" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="8" rx="1"/></svg>
+      Anime Library
+    </a>
+    <a href="/admin/manage-reviews.html" class="sidebar-link active">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Reviews
+    </a>
+    <div class="sidebar-section">Users</div>
+    <a href="/admin/manage-users.html" class="sidebar-link">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Users
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <strong id="adminName">Admin</strong>
+    <a href="/" style="color:var(--text-muted);font-size:12px">← Back to site</a><br>
+    <a href="#" onclick="adminLogout()" style="color:var(--accent-red);font-size:12px">Sign out</a>
+  </div>
+</aside>
+
+<main class="admin-main">
+  <div class="admin-topbar"><h1>Reviews</h1></div>
+
+  <div class="admin-table-wrap">
+    <div class="admin-table-header">
+      <h3>All User Reviews</h3>
+      <span id="reviewCount" style="font-size:13px;color:var(--text-muted)"></span>
+    </div>
+    <table class="admin-table">
+      <thead><tr>
+        <th>User</th><th>Anime</th><th>Rating</th><th>Review</th><th>Date</th><th>Action</th>
+      </tr></thead>
+      <tbody id="reviewsBody">
+        <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted)">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<div id="adminToast"></div>
+<script src="/admin/admin.js"></script>
+<script>
+requireAdmin();
+document.getElementById('adminName').textContent = getAdminUser()?.username || 'Admin';
+
+(async () => {
+  try {
+    const reviews = await adminFetch('/api/admin/reviews');
+    document.getElementById('reviewCount').textContent = `${reviews.length} total`;
+    document.getElementById('reviewsBody').innerHTML = reviews.map(r => `
+      <tr id="rrow-${r.id}">
+        <td style="color:var(--text-primary);font-weight:500">${r.username}</td>
+        <td style="color:var(--text-secondary);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.anime_title}</td>
+        <td style="color:var(--accent-gold);font-weight:700">★ ${r.rating}/10</td>
+        <td style="color:var(--text-secondary);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          ${r.review_text || '<em style="color:var(--text-muted)">No text</em>'}
+        </td>
+        <td style="color:var(--text-muted);font-size:12px">${new Date(r.created_at).toLocaleDateString()}</td>
+        <td>
+          <button class="act-btn danger" onclick="deleteReview(${r.id})">Delete</button>
+        </td>
+      </tr>`).join('') ||
+      '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px">No reviews yet</td></tr>';
+  } catch (err) { adminToast(err.message, 'error'); }
+})();
+
+async function deleteReview(id) {
+  if (!confirm('Delete this review?')) return;
+  try {
+    await adminFetch(`/api/admin/reviews/${id}`, { method: 'DELETE' });
+    document.getElementById(`rrow-${id}`)?.remove();
+    adminToast('Review deleted', 'success');
+  } catch (err) { adminToast(err.message, 'error'); }
+}
+</script>
+</body>
+</html>

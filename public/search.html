@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Anime — AniStream</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <link rel="stylesheet" href="/css/search.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container nav-inner">
+    <a href="/" class="nav-logo">ANI<span>STREAM</span></a>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/search.html?status=Airing">Ongoing</a></li>
+      <li><a href="/search.html?status=Upcoming">Upcoming</a></li>
+      <li><a href="/search.html" class="active">Browse</a></li>
+    </ul>
+    <div class="nav-search">
+      <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" id="navSearch" placeholder="Search anime…">
+      <div class="suggest-box" id="suggestBox"></div>
+    </div>
+    <div class="nav-actions">
+      <a href="/login.html" id="navLogin" class="btn btn-primary" style="display:none">Sign In</a>
+
+      <div class="notif-wrap" id="notifWrap" style="display:none">
+        <button class="notif-bell-btn" id="notifBell" title="Notifications">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="notif-badge" id="notifBadge"></span>
+        </button>
+        <div class="notif-panel" id="notifPanel"></div>
+      </div>
+
+      <div class="nav-avatar" id="navUser" style="display:none">
+        <span id="navUserInitial">U</span>
+        <div class="nav-dropdown" id="userDropdown">
+          <a href="/profile.html">My Profile</a>
+          <a href="/watchlist.html">Watchlist</a>
+          <hr style="border-color:var(--border);margin:4px 0">
+          <button onclick="Auth.logout()">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="search-page">
+  <div class="search-header">
+    <div class="container">
+      <h2 id="searchPageTitle" class="section-title" style="justify-content:center;margin-bottom:16px">
+        <span class="dot"></span><span id="searchPageTitleText">Browse Anime</span>
+      </h2>
+      <div class="search-bar-large">
+        <svg class="s-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search by title…">
+      </div>
+      <div class="filter-row">
+        <select class="filter-select" id="filterStatus">
+          <option value="">All Status</option>
+          <option value="Airing">Airing</option>
+          <option value="Finished">Finished</option>
+          <option value="Upcoming">Upcoming</option>
+        </select>
+        <select class="filter-select" id="filterType">
+          <option value="">All Types</option>
+          <option value="TV">TV</option>
+          <option value="Movie">Movie</option>
+          <option value="OVA">OVA</option>
+          <option value="ONA">ONA</option>
+          <option value="Special">Special</option>
+        </select>
+        <select class="filter-select" id="filterGenre">
+          <option value="">All Genres</option>
+          <option value="Action">Action</option>
+          <option value="Adventure">Adventure</option>
+          <option value="Comedy">Comedy</option>
+          <option value="Drama">Drama</option>
+          <option value="Fantasy">Fantasy</option>
+          <option value="Horror">Horror</option>
+          <option value="Mystery">Mystery</option>
+          <option value="Romance">Romance</option>
+          <option value="Sci-Fi">Sci-Fi</option>
+          <option value="Slice of Life">Slice of Life</option>
+          <option value="Sports">Sports</option>
+          <option value="Thriller">Thriller</option>
+        </select>
+        <select class="filter-select" id="filterSeason">
+          <option value="">All Seasons</option>
+          <option value="winter">Winter</option>
+          <option value="spring">Spring</option>
+          <option value="summer">Summer</option>
+          <option value="fall">Fall</option>
+        </select>
+        <select class="filter-select" id="filterYear">
+          <option value="">All Years</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="container search-results-wrap">
+    <p class="results-count" id="resultsCount"></p>
+    <div class="anime-grid" id="resultsGrid">
+      <div class="loading-center" style="grid-column:1/-1"><div class="spinner"></div></div>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="/js/main.js"></script>
+<script src="/js/search.js"></script>
+</body>
+</html>

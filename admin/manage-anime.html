@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Anime — AniStream Admin</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">ANI<span>STREAM</span> <span class="sidebar-badge">ADMIN</span></div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Main</div>
+    <a href="/admin/dashboard.html" class="sidebar-link">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+    <div class="sidebar-section">Content</div>
+    <a href="/admin/manage-anime.html" class="sidebar-link active">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="2" width="8" height="12" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="8" rx="1"/></svg>
+      Anime Library
+    </a>
+    <a href="/admin/manage-reviews.html" class="sidebar-link">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Reviews
+    </a>
+    <div class="sidebar-section">Users</div>
+    <a href="/admin/manage-users.html" class="sidebar-link">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Users
+    </a>
+    <div class="sidebar-section">Quick Sync</div>
+    <a href="#" class="sidebar-link" onclick="syncByMalId(); return false;">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.08-4.43"/></svg>
+      Sync by MAL ID
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <strong id="adminName">Admin</strong>
+    <a href="/" style="color:var(--text-muted);font-size:12px">← Back to site</a><br>
+    <a href="#" onclick="adminLogout()" style="color:var(--accent-red);font-size:12px">Sign out</a>
+  </div>
+</aside>
+
+<main class="admin-main">
+  <div class="admin-topbar">
+    <h1>Anime Library</h1>
+    <div class="topbar-right">
+      <button class="act-btn success" onclick="openAddModal()">+ Add Anime Manually</button>
+      <button class="act-btn info" onclick="openSyncModal()">⟳ Sync from API</button>
+    </div>
+  </div>
+
+  <div class="admin-filter-bar">
+    <input type="text" id="searchAnime" placeholder="Search by title…" style="flex:1;max-width:300px">
+    <select id="filterStatus" style="background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-secondary);font-size:13px">
+      <option value="">All Status</option>
+      <option value="Airing">Airing</option>
+      <option value="Finished">Finished</option>
+      <option value="Upcoming">Upcoming</option>
+    </select>
+    <span id="totalCount" style="color:var(--text-muted);font-size:13px"></span>
+  </div>
+
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr>
+        <th></th><th>Title</th><th>Type</th><th>Status</th><th>Score</th>
+        <th>Trending</th><th>Featured</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="animeTableBody">
+        <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted)">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="pagination" style="display:flex;gap:8px;justify-content:center;margin-top:20px;flex-wrap:wrap"></div>
+</main>
+
+<!-- Add Anime Manually Modal -->
+<div class="modal-backdrop" id="addAnimeModal">
+  <div class="modal" style="max-width:560px;max-height:90vh;overflow-y:auto">
+    <h3>Add Anime Manually</h3>
+    <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px">
+      All fields are required. <span style="color:var(--accent-red)">*</span> marks required fields.
+    </p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Title <span style="color:var(--accent-red)">*</span></label>
+        <input type="text" id="addTitle" placeholder="e.g. Fullmetal Alchemist">
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Synopsis <span style="color:var(--accent-red)">*</span></label>
+        <textarea id="addSynopsis" rows="3" placeholder="Short description…"
+          style="width:100%;background:var(--bg-input,#1a1a2e);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-primary);font-size:13px;resize:vertical"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Type <span style="color:var(--accent-red)">*</span></label>
+        <select id="addType" style="width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-secondary);font-size:13px">
+          <option value="">— Select —</option>
+          <option value="TV">TV</option>
+          <option value="Movie">Movie</option>
+          <option value="OVA">OVA</option>
+          <option value="ONA">ONA</option>
+          <option value="Special">Special</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status <span style="color:var(--accent-red)">*</span></label>
+        <select id="addStatus" onchange="handleStatusChange()" style="width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-secondary);font-size:13px">
+          <option value="">— Select —</option>
+          <option value="Finished">Finished</option>
+          <option value="Airing">Airing</option>
+          <option value="Upcoming">Upcoming</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Episodes <span style="color:var(--accent-red)">*</span></label>
+        <input type="number" id="addEpisodes" placeholder="e.g. 12" min="1">
+      </div>
+      <div class="form-group" id="scoreGroup">
+        <label>Score (0–10) <span style="color:var(--accent-red)">*</span></label>
+        <input type="number" id="addScore" placeholder="e.g. 8.5" min="0" max="10" step="0.1">
+      </div>
+      <div class="form-group">
+        <label>Year <span style="color:var(--accent-red)">*</span></label>
+        <input type="number" id="addYear" placeholder="e.g. 2023" min="1960" max="2030">
+      </div>
+      <div class="form-group">
+        <label>Season <span style="color:var(--accent-red)">*</span></label>
+        <select id="addSeason" style="width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-secondary);font-size:13px">
+          <option value="">— Select —</option>
+          <option value="spring">Spring</option>
+          <option value="summer">Summer</option>
+          <option value="fall">Fall</option>
+          <option value="winter">Winter</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Cover Image URL <span style="color:var(--accent-red)">*</span></label>
+        <input type="url" id="addCoverImage" placeholder="https://…">
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Genres <span style="color:var(--accent-red)">*</span> <span style="color:var(--text-muted);font-size:12px">(comma separated, e.g. Action, Drama)</span></label>
+        <input type="text" id="addGenres" placeholder="Action, Adventure, Fantasy">
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Studios <span style="color:var(--accent-red)">*</span> <span style="color:var(--text-muted);font-size:12px">(comma separated)</span></label>
+        <input type="text" id="addStudios" placeholder="e.g. MAPPA, Bones">
+      </div>
+    </div>
+
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn-modal-cancel" onclick="closeModal('addAnimeModal')">Cancel</button>
+      <button class="btn-modal-ok" onclick="submitAddAnime()">Add Anime</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Anime Modal -->
+<div class="modal-backdrop" id="editAnimeModal">
+  <div class="modal" style="max-width:480px">
+    <h3>Edit Anime</h3>
+    <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px">Update the fields below and save.</p>
+    <input type="hidden" id="editId">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Title</label>
+        <input type="text" id="editTitle">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="editStatus" onchange="handleEditStatusChange()" style="width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-secondary);font-size:13px">
+          <option value="Finished">Finished</option>
+          <option value="Airing">Airing</option>
+          <option value="Upcoming">Upcoming</option>
+        </select>
+      </div>
+      <div class="form-group" id="editScoreGroup">
+        <label>Score (0–10)</label>
+        <input type="number" id="editScore" min="0" max="10" step="0.1" placeholder="e.g. 8.5">
+      </div>
+      <div class="form-group">
+        <label>Episodes</label>
+        <input type="number" id="editEpisodes" min="1" placeholder="e.g. 12">
+      </div>
+      <div class="form-group">
+        <label>Year</label>
+        <input type="number" id="editYear" min="1960" max="2030">
+      </div>
+      <div class="form-group">
+        <label>Trending</label>
+        <select id="editTrending" style="width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-secondary);font-size:13px">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Featured</label>
+        <select id="editFeatured" style="width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-secondary);font-size:13px">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Synopsis</label>
+        <textarea id="editSynopsis" rows="3"
+          style="width:100%;background:var(--bg-input,#1a1a2e);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-primary);font-size:13px;resize:vertical"></textarea>
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Cover Image URL</label>
+        <input type="url" id="editCoverImage" placeholder="https://…">
+      </div>
+    </div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn-modal-cancel" onclick="closeModal('editAnimeModal')">Cancel</button>
+      <button class="btn-modal-ok" onclick="submitEditAnime()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sync Modal -->
+<div class="modal-backdrop" id="syncModal">
+  <div class="modal">
+    <h3>Sync Anime from Jikan API</h3>
+    <div class="form-group" style="margin-bottom:14px">
+      <label>MAL ID (leave blank to sync top airing)</label>
+      <input type="number" id="malIdInput" placeholder="e.g. 21 for One Piece">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeModal('syncModal')">Cancel</button>
+      <button class="btn-modal-ok" onclick="doSync()">Sync</button>
+    </div>
+  </div>
+</div>
+
+<div id="adminToast"></div>
+<script src="/admin/admin.js"></script>
+<script>
+requireAdmin();
+document.getElementById('adminName').textContent = getAdminUser()?.username || 'Admin';
+
+let currentPage = 1;
+const LIMIT = 20;
+
+async function loadAnime(page = 1) {
+  currentPage = page;
+  const q      = document.getElementById('searchAnime').value.trim();
+  const status = document.getElementById('filterStatus').value;
+  const params = new URLSearchParams({ page, limit: LIMIT });
+  if (q) params.set('q', q);
+  if (status) params.set('status', status);
+
+  document.getElementById('animeTableBody').innerHTML =
+    '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted)">Loading…</td></tr>';
+  try {
+    const endpoint = q ? `/api/search?${params}` : `/api/anime?${params}`;
+    const data = await adminFetch(endpoint);
+    const list = data.data || data;
+    const total = data.total || list.length;
+
+    document.getElementById('totalCount').textContent = `${total} anime`;
+    document.getElementById('animeTableBody').innerHTML = list.map(a => `
+      <tr id="arow-${a.id}">
+        <td><img class="thumb" src="${a.cover_image||''}" onerror="this.style.display='none'"></td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-primary);font-weight:500">${a.title}</td>
+        <td>${a.type}</td>
+        <td><span class="badge ${a.status==='Airing'?'green':a.status==='Upcoming'?'gold':'muted'}">${a.status}</span></td>
+        <td>${a.score||'—'}</td>
+        <td>
+          <button class="act-btn ${a.is_trending?'success':'muted'}"
+            onclick="toggle(${a.id},'trending')">${a.is_trending?'✓ Yes':'No'}</button>
+        </td>
+        <td>
+          <button class="act-btn ${a.is_featured?'info':'muted'}"
+            onclick="toggle(${a.id},'featured')">${a.is_featured?'✓ Yes':'No'}</button>
+        </td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="act-btn info" onclick="openEditModal(${a.id})">Edit</button>
+          <button class="act-btn danger" onclick="deleteAnime(${a.id},'${a.title.replace(/'/g,"\\'")}')">Delete</button>
+        </td>
+      </tr>`).join('') ||
+      '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px">No anime found</td></tr>';
+
+    // Pagination
+    const totalPages = Math.ceil(total / LIMIT);
+    const pEl = document.getElementById('pagination');
+    pEl.innerHTML = '';
+    for (let i = 1; i <= Math.min(totalPages, 20); i++) {
+      pEl.innerHTML += `<button onclick="loadAnime(${i})"
+        style="width:34px;height:34px;border-radius:6px;border:1px solid var(--border);
+               background:${i===page?'var(--accent-red)':'var(--bg-card)'};
+               color:${i===page?'#fff':'var(--text-secondary)'};font-size:13px;cursor:pointer">${i}</button>`;
+    }
+  } catch (err) { adminToast(err.message, 'error'); }
+}
+
+async function toggle(id, field) {
+  try {
+    await adminFetch(`/api/anime/${id}/${field}`, { method: 'PATCH' });
+    adminToast(`Toggled ${field}`, 'success');
+    loadAnime(currentPage);
+  } catch (err) { adminToast(err.message, 'error'); }
+}
+
+async function deleteAnime(id, title) {
+  if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
+  try {
+    await adminFetch(`/api/anime/${id}`, { method: 'DELETE' });
+    document.getElementById(`arow-${id}`)?.remove();
+    adminToast('Deleted', 'success');
+  } catch (err) { adminToast(err.message, 'error'); }
+}
+
+function openAddModal() {
+  // Reset all fields and restore score visibility on open
+  ['addTitle','addSynopsis','addEpisodes','addScore','addYear','addCoverImage','addGenres','addStudios']
+    .forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('addType').value = '';
+  document.getElementById('addStatus').value = '';
+  document.getElementById('addSeason').value = '';
+  document.getElementById('scoreGroup').style.display = '';
+  document.getElementById('addAnimeModal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function handleStatusChange() {
+  const status = document.getElementById('addStatus').value;
+  const scoreGroup = document.getElementById('scoreGroup');
+  if (status === 'Upcoming') {
+    scoreGroup.style.display = 'none';
+    document.getElementById('addScore').value = '';
+  } else {
+    scoreGroup.style.display = '';
+  }
+}
+
+async function submitAddAnime() {
+  const title       = document.getElementById('addTitle').value.trim();
+  const synopsis    = document.getElementById('addSynopsis').value.trim();
+  const type        = document.getElementById('addType').value;
+  const status      = document.getElementById('addStatus').value;
+  const episodesRaw = document.getElementById('addEpisodes').value.trim();
+  const scoreRaw    = document.getElementById('addScore').value.trim();
+  const yearRaw     = document.getElementById('addYear').value.trim();
+  const season      = document.getElementById('addSeason').value;
+  const coverImage  = document.getElementById('addCoverImage').value.trim();
+  const genresRaw   = document.getElementById('addGenres').value.trim();
+  const studiosRaw  = document.getElementById('addStudios').value.trim();
+
+  // Validate all required fields
+  const missing = [];
+  if (!title)       missing.push('Title');
+  if (!synopsis)    missing.push('Synopsis');
+  if (!type)        missing.push('Type');
+  if (!status)      missing.push('Status');
+  if (!episodesRaw) missing.push('Episodes');
+  if (status !== 'Upcoming' && !scoreRaw) missing.push('Score');
+  if (!yearRaw)     missing.push('Year');
+  if (!season)      missing.push('Season');
+  if (!coverImage)  missing.push('Cover Image URL');
+  if (!genresRaw)   missing.push('Genres');
+  if (!studiosRaw)  missing.push('Studios');
+
+  if (missing.length) {
+    adminToast(`Required: ${missing.join(', ')}`, 'error');
+    return;
+  }
+
+  const genres  = JSON.stringify(genresRaw.split(',').map(s => s.trim()).filter(Boolean));
+  const studios = JSON.stringify(studiosRaw.split(',').map(s => s.trim()).filter(Boolean));
+
+  const payload = {
+    title,
+    synopsis,
+    type,
+    status,
+    episodes:    parseInt(episodesRaw),
+    score:       status === 'Upcoming' ? null : parseFloat(scoreRaw),
+    year:        parseInt(yearRaw),
+    season,
+    cover_image: coverImage,
+    genres,
+    studios,
+    is_trending: 0,
+    is_featured: 0
+  };
+
+  // Remove null fields so the INSERT doesn't choke
+  Object.keys(payload).forEach(k => payload[k] === null && delete payload[k]);
+
+  try {
+    await adminFetch('/api/anime/manual', { method: 'POST', body: JSON.stringify(payload) });
+    adminToast(`"${title}" added successfully!`, 'success');
+    closeModal('addAnimeModal');
+    setTimeout(() => loadAnime(1), 500);
+  } catch (err) { adminToast(err.message, 'error'); }
+}
+
+async function openEditModal(id) {
+  try {
+    const a = await adminFetch(`/api/anime/${id}`);
+    document.getElementById('editId').value          = a.id;
+    document.getElementById('editTitle').value       = a.title || '';
+    document.getElementById('editStatus').value      = a.status || 'Finished';
+    document.getElementById('editScore').value       = a.score ?? '';
+    document.getElementById('editEpisodes').value    = a.episodes ?? '';
+    document.getElementById('editYear').value        = a.year ?? '';
+    document.getElementById('editTrending').value    = a.is_trending ? '1' : '0';
+    document.getElementById('editFeatured').value    = a.is_featured ? '1' : '0';
+    document.getElementById('editSynopsis').value    = a.synopsis || '';
+    document.getElementById('editCoverImage').value  = a.cover_image || '';
+    // Show/hide score based on current status
+    document.getElementById('editScoreGroup').style.display =
+      a.status === 'Upcoming' ? 'none' : '';
+    document.getElementById('editAnimeModal').classList.add('open');
+  } catch (err) { adminToast(err.message, 'error'); }
+}
+
+function handleEditStatusChange() {
+  const status = document.getElementById('editStatus').value;
+  const scoreGroup = document.getElementById('editScoreGroup');
+  if (status === 'Upcoming') {
+    scoreGroup.style.display = 'none';
+    document.getElementById('editScore').value = '';
+  } else {
+    scoreGroup.style.display = '';
+  }
+}
+
+async function submitEditAnime() {
+  const id     = document.getElementById('editId').value;
+  const status = document.getElementById('editStatus').value;
+  const scoreRaw = document.getElementById('editScore').value.trim();
+
+  const payload = {
+    title:       document.getElementById('editTitle').value.trim(),
+    status,
+    score:       status === 'Upcoming' ? null : (scoreRaw ? parseFloat(scoreRaw) : null),
+    episodes:    parseInt(document.getElementById('editEpisodes').value) || null,
+    year:        parseInt(document.getElementById('editYear').value) || null,
+    is_trending: parseInt(document.getElementById('editTrending').value),
+    is_featured: parseInt(document.getElementById('editFeatured').value),
+    synopsis:    document.getElementById('editSynopsis').value.trim() || null,
+    cover_image: document.getElementById('editCoverImage').value.trim() || null,
+  };
+
+  // Remove null fields
+  Object.keys(payload).forEach(k => payload[k] === null && delete payload[k]);
+
+  try {
+    await adminFetch(`/api/anime/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+    adminToast('Anime updated successfully!', 'success');
+    closeModal('editAnimeModal');
+    setTimeout(() => loadAnime(currentPage), 500);
+  } catch (err) { adminToast(err.message, 'error'); }
+}
+
+function openSyncModal() { document.getElementById('syncModal').classList.add('open'); }
+
+async function doSync() {
+  const malId = document.getElementById('malIdInput').value.trim();
+  closeModal('syncModal');
+  try {
+    const endpoint = malId ? `/api/anime/sync/${malId}` : '/api/anime/sync/airing';
+    const r = await adminFetch(endpoint, { method: 'POST' });
+    adminToast(r.message, 'success');
+    setTimeout(() => loadAnime(1), 800);
+  } catch (err) { adminToast(err.message, 'error'); }
+}
+
+let searchTimer;
+document.getElementById('searchAnime').addEventListener('input', () => {
+  clearTimeout(searchTimer); searchTimer = setTimeout(() => loadAnime(1), 400);
+});
+document.getElementById('filterStatus').addEventListener('change', () => loadAnime(1));
+
+loadAnime(1);
+</script>
+</body>
+</html>

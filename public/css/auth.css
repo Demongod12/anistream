@@ -1,0 +1,89 @@
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.auth-art {
+  background: linear-gradient(135deg, #0d1420 0%, #1a0a0a 100%);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 40px;
+  position: relative;
+  overflow: hidden;
+}
+.auth-art::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 30% 50%, rgba(224,45,45,0.15) 0%, transparent 65%);
+}
+.auth-art-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3rem; letter-spacing: 0.08em;
+  color: var(--text-primary);
+  position: relative; z-index: 1;
+}
+.auth-art-logo span { color: var(--accent-red); }
+.auth-art p {
+  color: var(--text-secondary);
+  text-align: center;
+  max-width: 300px;
+  margin-top: 12px;
+  position: relative; z-index: 1;
+  line-height: 1.6;
+}
+.auth-art-deco {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(224,45,45,0.15);
+}
+.auth-art-deco.d1 { width: 400px; height: 400px; top:-80px; right:-80px; }
+.auth-art-deco.d2 { width: 280px; height: 280px; bottom:-40px; left:-60px; }
+
+.auth-form-wrap {
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px;
+  background: var(--bg-primary);
+}
+.auth-form {
+  width: 100%; max-width: 400px;
+}
+.auth-form h2 {
+  font-size: 2.2rem; margin-bottom: 6px;
+}
+.auth-form .subtitle {
+  color: var(--text-secondary); font-size: 14px; margin-bottom: 32px;
+}
+.form-group { margin-bottom: 18px; }
+.form-group label { margin-bottom: 8px; }
+.auth-submit {
+  width: 100%;
+  padding: 12px;
+  background: var(--accent-red);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 8px;
+  transition: var(--transition);
+}
+.auth-submit:hover { background: #c42222; }
+.auth-switch {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.auth-switch a { color: var(--accent-cyan); font-weight: 600; }
+.form-error {
+  color: var(--accent-red);
+  font-size: 13px;
+  margin-top: 10px;
+  text-align: center;
+  display: none;
+}
+.form-error.visible { display: block; }
+
+@media (max-width: 768px) {
+  .auth-page { grid-template-columns: 1fr; }
+  .auth-art { display: none; }
+}

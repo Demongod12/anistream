@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — AniStream Admin</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">ANI<span>STREAM</span> <span class="sidebar-badge">ADMIN</span></div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Main</div>
+    <a href="/admin/dashboard.html" class="sidebar-link active">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+    <div class="sidebar-section">Content</div>
+    <a href="/admin/manage-anime.html" class="sidebar-link">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="2" width="8" height="12" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="8" rx="1"/></svg>
+      Anime Library
+    </a>
+    <a href="/admin/manage-reviews.html" class="sidebar-link">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Reviews
+    </a>
+    <div class="sidebar-section">Users</div>
+    <a href="/admin/manage-users.html" class="sidebar-link">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Users
+    </a>
+    <div class="sidebar-section">Quick Actions</div>
+    <a href="#" class="sidebar-link" onclick="syncAiring(); return false;">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.08-4.43"/></svg>
+      Sync Airing
+    </a>
+    <a href="#" class="sidebar-link" onclick="syncUpcoming(); return false;">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Sync Upcoming
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <strong id="adminName">Admin</strong>
+    <a href="/" style="color:var(--text-muted);font-size:12px">← Back to site</a><br>
+    <a href="#" onclick="adminLogout()" style="color:var(--accent-red);font-size:12px">Sign out</a>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="admin-main">
+  <div class="admin-topbar">
+    <h1>Dashboard</h1>
+    <div class="topbar-right">
+      <span style="color:var(--text-muted);font-size:13px" id="syncStatus"></span>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card"><div class="stat-icon red">🎬</div><div><div class="stat-num" id="sAnime">—</div><div class="stat-name">Total Anime</div></div></div>
+    <div class="stat-card"><div class="stat-icon cyan">👥</div><div><div class="stat-num" id="sUsers">—</div><div class="stat-name">Users</div></div></div>
+    <div class="stat-card"><div class="stat-icon gold">⭐</div><div><div class="stat-num" id="sReviews">—</div><div class="stat-name">Reviews</div></div></div>
+    <div class="stat-card"><div class="stat-icon green">📋</div><div><div class="stat-num" id="sWatchlist">—</div><div class="stat-name">Watchlist Entries</div></div></div>
+  </div>
+
+  <!-- Recent anime -->
+  <div class="admin-table-wrap">
+    <div class="admin-table-header">
+      <h3>Recently Added Anime</h3>
+      <a href="/admin/manage-anime.html" style="font-size:13px;color:var(--accent-cyan)">Manage All →</a>
+    </div>
+    <table class="admin-table">
+      <thead><tr>
+        <th></th><th>Title</th><th>Type</th><th>Status</th><th>Score</th><th>Trending</th><th>Featured</th>
+      </tr></thead>
+      <tbody id="recentAnimeBody">
+        <tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted)">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<div id="adminToast"></div>
+<script src="/admin/admin.js"></script>
+<script>
+(async () => {
+  requireAdmin();
+  document.getElementById('adminName').textContent = getAdminUser()?.username || 'Admin';
+
+  // Stats
+  try {
+    const s = await adminFetch('/api/admin/stats');
+    document.getElementById('sAnime').textContent    = s.totalAnime;
+    document.getElementById('sUsers').textContent    = s.totalUsers;
+    document.getElementById('sReviews').textContent  = s.totalReviews;
+    document.getElementById('sWatchlist').textContent = s.totalWatchlist;
+  } catch {}
+
+  // Recent anime
+  try {
+    const data = await adminFetch('/api/anime?limit=8');
+    const tbody = document.getElementById('recentAnimeBody');
+    tbody.innerHTML = (data.data || []).map(a => `
+      <tr>
+        <td><img class="thumb" src="${a.cover_image||''}" onerror="this.style.display='none'"></td>
+        <td style="color:var(--text-primary);font-weight:500;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.title}</td>
+        <td>${a.type}</td>
+        <td><span class="badge ${a.status==='Airing'?'green':a.status==='Upcoming'?'gold':'muted'}">${a.status}</span></td>
+        <td>${a.score || '—'}</td>
+        <td><span class="badge ${a.is_trending?'green':'muted'}">${a.is_trending?'Yes':'No'}</span></td>
+        <td><span class="badge ${a.is_featured?'cyan':'muted'}">${a.is_featured?'Yes':'No'}</span></td>
+      </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">No anime yet. Sync from the sidebar.</td></tr>';
+  } catch {}
+})();
+
+async function syncAiring() {
+  document.getElementById('syncStatus').textContent = 'Syncing airing anime…';
+  try {
+    const r = await adminFetch('/api/anime/sync/airing', { method: 'POST' });
+    adminToast(r.message, 'success');
+    document.getElementById('syncStatus').textContent = '';
+    setTimeout(() => location.reload(), 1000);
+  } catch (err) { adminToast(err.message, 'error'); document.getElementById('syncStatus').textContent = ''; }
+}
+
+async function syncUpcoming() {
+  document.getElementById('syncStatus').textContent = 'Syncing upcoming…';
+  try {
+    const r = await adminFetch('/api/anime/sync/upcoming', { method: 'POST' });
+    adminToast(r.message, 'success');
+    document.getElementById('syncStatus').textContent = '';
+    setTimeout(() => location.reload(), 1000);
+  } catch (err) { adminToast(err.message, 'error'); document.getElementById('syncStatus').textContent = ''; }
+}
+</script>
+</body>
+</html>

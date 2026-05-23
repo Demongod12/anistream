@@ -1,0 +1,58 @@
+.search-page {
+  padding-top: 88px;
+  min-height: 100vh;
+}
+.search-header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 24px 0;
+  margin-bottom: 32px;
+}
+.search-bar-large {
+  position: relative;
+  max-width: 640px;
+  margin: 0 auto 20px;
+}
+.search-bar-large input {
+  padding: 14px 16px 14px 48px;
+  border-radius: 99px;
+  font-size: 16px;
+  background: var(--bg-card);
+}
+.search-bar-large .s-icon {
+  position: absolute; left: 16px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+/* Filters */
+.filter-row {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  justify-content: center;
+}
+.filter-select {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238a9bb5' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+.filter-select:focus { border-color: var(--accent-cyan); outline: none; }
+
+/* Results area */
+.search-results-wrap {
+  padding-bottom: 60px;
+}
+.results-count {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+.results-count strong { color: var(--accent-cyan); }

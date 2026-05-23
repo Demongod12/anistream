@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users — AniStream Admin</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">ANI<span>STREAM</span> <span class="sidebar-badge">ADMIN</span></div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Main</div>
+    <a href="/admin/dashboard.html" class="sidebar-link">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+    <div class="sidebar-section">Content</div>
+    <a href="/admin/manage-anime.html" class="sidebar-link">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="2" width="8" height="12" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="8" rx="1"/></svg>
+      Anime Library
+    </a>
+    <a href="/admin/manage-reviews.html" class="sidebar-link">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Reviews
+    </a>
+    <div class="sidebar-section">Users</div>
+    <a href="/admin/manage-users.html" class="sidebar-link active">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Users
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <strong id="adminName">Admin</strong>
+    <a href="/" style="color:var(--text-muted);font-size:12px">← Back to site</a><br>
+    <a href="#" onclick="adminLogout()" style="color:var(--accent-red);font-size:12px">Sign out</a>
+  </div>
+</aside>
+
+<main class="admin-main">
+  <div class="admin-topbar"><h1>Users</h1></div>
+
+  <div class="admin-filter-bar">
+    <input type="text" id="searchUser" placeholder="Search by username or email…" style="flex:1;max-width:320px">
+    <span id="userCount" style="color:var(--text-muted);font-size:13px"></span>
+  </div>
+
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr>
+        <th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th>Action</th>
+      </tr></thead>
+      <tbody id="usersBody">
+        <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted)">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<div id="adminToast"></div>
+<script src="/admin/admin.js"></script>
+<script>
+requireAdmin();
+document.getElementById('adminName').textContent = getAdminUser()?.username || 'Admin';
+
+let allUsers = [];
+
+(async () => {
+  try {
+    allUsers = await adminFetch('/api/admin/users');
+    renderUsers(allUsers);
+  } catch (err) { adminToast(err.message, 'error'); }
+})();
+
+function renderUsers(list) {
+  document.getElementById('userCount').textContent = `${list.length} users`;
+  document.getElementById('usersBody').innerHTML = list.map(u => `
+    <tr id="urow-${u.id}">
+      <td style="color:var(--text-primary);font-weight:500">${u.username}</td>
+      <td style="color:var(--text-secondary)">${u.email}</td>
+      <td><span class="badge ${u.role==='admin'?'red':'muted'}">${u.role}</span></td>
+      <td style="color:var(--text-muted);font-size:12px">${new Date(u.created_at).toLocaleDateString()}</td>
+      <td>
+        ${u.role !== 'admin' ? `<button class="act-btn danger" onclick="deleteUser(${u.id},'${u.username.replace(/'/g,"\\'")}')">Delete</button>` : '<span style="color:var(--text-muted);font-size:12px">Protected</span>'}
+      </td>
+    </tr>`).join('') ||
+    '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px">No users found</td></tr>';
+}
+
+document.getElementById('searchUser').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  renderUsers(allUsers.filter(u => u.username.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)));
+});
+
+async function deleteUser(id, name) {
+  if (!confirm(`Delete user "${name}"? This will also delete all their data.`)) return;
+  try {
+    await adminFetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+    allUsers = allUsers.filter(u => u.id !== id);
+    document.getElementById(`urow-${id}`)?.remove();
+    adminToast('User deleted', 'success');
+  } catch (err) { adminToast(err.message, 'error'); }
+}
+</script>
+</body>
+</html>
